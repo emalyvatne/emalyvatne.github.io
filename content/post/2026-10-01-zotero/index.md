@@ -1,5 +1,5 @@
 ---
-title: How much does the Doc read?
+title: How much do I read?
 author: 'Emaly Vatne'
 date: '2026-07-09'
 slug: steinsparadox
