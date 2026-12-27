@@ -60,3 +60,90 @@ df_items = pd.DataFrame([
 # df_items.head(5)
 ```
 
+#### Data Wrangling and Manipulation
+
+Now I'll simply manipulate the dataframe so it has the sum of items (any resource such as a journal article, web page, book, etc) added to my Zotero library for each day. After that, I'll plot that daily sum over time. I chose to filter to only include days after May 13th, 2022 because this marks the start of my Master's program and first sport science internship, which is when I started very deliberately reading consistently.
+
+```
+# ----- prep dataframe to plot total items added by date -----
+df_items["dateAdded"] = pd.to_datetime(df_items["dateAdded"])
+
+# count items added group by date
+items_by_date = (
+    df_items
+    .assign(date=df_items["dateAdded"].dt.date)
+    .groupby("date")
+    .size()
+    .reset_index(name="items_added")
+)
+# idk why > 200 were added on 05-13-2022 but exclude them
+items_by_date = items_by_date[
+    items_by_date["date"] > pd.to_datetime("2022-05-13").date()
+]
+
+# ----- plot -----
+# double check date is in date format
+items_by_date["date"] = pd.to_datetime(items_by_date["date"])
+
+###
+fig, ax = plt.subplots(figsize=(14, 5.5))
+ax.bar(
+    items_by_date["date"],
+    items_by_date["items_added"],
+    width=2,
+    alpha=0.85
+)
+
+ax.set_title(
+    "Zotero Items Added to My Personal Library",
+    fontsize=16,
+    fontweight="bold",
+    pad=15
+)
+ax.set_xlabel("Date", fontsize=11)
+ax.set_ylabel("Items Added", fontsize=11)
+
+# plot one x-axis label every 3 months
+ax.xaxis.set_major_locator(
+    mdates.MonthLocator(bymonth=[1, 4, 7, 10], bymonthday=1)
+)
+
+# set it to be the full date label (year-month-day)
+ax.xaxis.set_major_formatter(
+    mdates.DateFormatter("%Y-%m-%d")
+)
+
+plt.setp(
+    ax.get_xticklabels(),
+    rotation=45,
+    ha="right"
+)
+
+# only put horizontal gridlines
+ax.grid(
+    axis="y",
+    linestyle="--",
+    alpha=0.25
+)
+
+ax.set_axisbelow(True)
+
+# clean the borders
+ax.spines["top"].set_visible(False)
+ax.spines["right"].set_visible(False)
+
+# make sure the y-axis starts at 0
+ax.set_ylim(bottom=0)
+
+plt.tight_layout()
+plt.show()
+
+```
+
+And here is the final plot of daily items added over time:
+
+![Timeline](Timeline.png)
+
+I think this actually presents a really interesting pattern. You can see sporadic spikes on the earlier end of the timeline, but towards the more recent dates, there are less tall peaks but more filled in days (or bars for each day). I think this actually really reflects my growth as a young scientist as well. Early on, I would enter hyperfixation periods where I would add a ton of articles to my library and then enter periods where I wouldn't add many at all. Whereas now/more recently, I add a moderate amount more consistently. This reflects my approach through 2026, where I aimed to read every workday for at last an hour. This usually took place first thing in the morning over a cup of coffee (and in the dark - iykyk. It was unironically my favorite hour of the day). Some days, of course, I had to use that window to actually do work or prepare for thday, but I was really good about reading consistently and found it to be really beneficial. It's cool to see that it's reflected by data I was able to retrieve from the API.
+
+Here's to more reading, learning, growing, and experiencing to come!
