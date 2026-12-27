@@ -1,7 +1,7 @@
 ---
 title: How much do I read?
 author: 'Emaly Vatne'
-date: '2026-07-09'
+date: '2026-10-07'
 slug: zotero
 categories: []
 subtitle: ''
